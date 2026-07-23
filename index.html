@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,74 +10,81 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#2E5A27">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #2E5A27; }
-  #pos { position: fixed; inset: 0; width: 100%; height: 100%; border: none; background: #F2EEDF; }
-  #splash {
-    position: fixed; inset: 0; background: #2E5A27; color: #FFF8E7;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #2E5A27; color: #FFF8E7; font-family: Arial, sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: Arial, sans-serif; z-index: 10; transition: opacity .4s;
+    text-align: center; padding: 24px;
   }
-  #splash img { width: 96px; border-radius: 22px; margin-bottom: 14px; }
-  #splash h1 { font-size: 20px; margin: 0 0 4px; }
-  #splash p { font-size: 12px; color: #D4A017; margin: 0; }
-  #help {
-    position: fixed; right: 10px; bottom: 10px; z-index: 20;
-    background: #D4A017; color: #412402; font-family: Arial, sans-serif;
-    font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 20px;
-    text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  img.logo { width: 108px; border-radius: 24px; margin-bottom: 16px; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  .tag { font-size: 13px; color: #D4A017; margin-bottom: 30px; }
+  .btn {
+    display: block; width: 100%; max-width: 320px; margin: 0 auto 12px;
+    padding: 17px; border-radius: 10px; border: none; cursor: pointer;
+    font-size: 17px; font-weight: 700; text-decoration: none;
   }
-  #offline {
-    display: none; position: fixed; inset: 0; z-index: 30; background: #2E5A27;
-    color: #FFF8E7; font-family: Arial, sans-serif; text-align: center;
-    padding: 40vh 30px 0; font-size: 15px;
-  }
+  .go { background: #D4A017; color: #412402; }
+  .install { background: transparent; color: #FFF8E7; border: 2px solid #FFF8E7; font-size: 14px; padding: 12px; display: none; }
+  .bar { display: flex; height: 6px; width: 100%; max-width: 320px; margin: 26px auto 0; border-radius: 3px; overflow: hidden; }
+  .bar span:nth-child(1){flex:1;background:#D4A017;} .bar span:nth-child(2){flex:1;background:#1B6CA8;} .bar span:nth-child(3){flex:1;background:#6FA84C;}
+  .foot { margin-top: 26px; font-size: 11px; color: #A9C69C; }
+  #offline { display: none; margin-top: 14px; font-size: 13px; background: #FAEEDA; color: #854F0B; padding: 10px 14px; border-radius: 8px; }
 </style>
 </head>
 <body>
 
-<div id="splash">
-  <img src="icon-192.png" alt="Angavu">
+  <img class="logo" src="icon-192.png" alt="Angavu POS">
   <h1>Angavu POS</h1>
-  <p>Sparkle &amp; Dazzle \u00b7 loading terminal\u2026</p>
-</div>
+  <div class="tag">Sparkle &amp; Dazzle &middot; sales terminal</div>
 
-<div id="offline">
-  <b>No internet connection.</b><br><br>
-  The POS needs data/Wi-Fi to record sales.<br>
-  Record on paper and enter later.
-</div>
+  <!-- ===== YOUR POS LINK (the /exec URL) ===== -->
+  <a class="btn go" id="open"
+     href="https://script.google.com/macros/s/AKfycbzWbpNSROCcwz03Sq-LYPmDSVpvT6KKS6emEvltQXqKEZh5L7Wc2rof-Osp5mvnyeXr/exec">
+     Open POS &rarr;</a>
 
-<!-- ======= PUT YOUR POS LINK HERE (the /exec URL) ======= -->
-<iframe id="pos"
-  src="https://script.google.com/macros/s/AKfycbzWbpNSROCcwz03Sq-LYPmDSVpvT6KKS6emEvltQXqKEZh5L7Wc2rof-Osp5mvnyeXr/exec"
-  allow="clipboard-write"></iframe>
+  <button class="btn install" id="installBtn">&#11015; Install this app on your phone</button>
 
-<!-- Fallback for the first Google sign-in, which refuses to load inside frames -->
-<a id="help" target="_blank" rel="noopener"
-   href="https://script.google.com/macros/s/AKfycbzWbpNSROCcwz03Sq-LYPmDSVpvT6KKS6emEvltQXqKEZh5L7Wc2rof-Osp5mvnyeXr/exec">
-   Blank screen? Tap to sign in \u2192</a>
+  <div id="offline"><b>No internet.</b> The POS needs data/Wi-Fi &mdash; record on paper and enter later.</div>
+
+  <div class="bar"><span></span><span></span><span></span></div>
+  <div class="foot">Angavu Solutions Ltd &middot; PO Box 8, Miharati &middot; 0700 767 686</div>
 
 <script>
-  // Hide splash once the POS frame has loaded
-  document.getElementById('pos').addEventListener('load', function () {
-    var s = document.getElementById('splash');
-    setTimeout(function () { s.style.opacity = 0; setTimeout(function(){ s.style.display='none'; }, 400); }, 600);
+  // Service worker enables installability
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  // Show our own Install button when the browser offers the prompt
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn').style.display = 'block';
   });
-
-  // Online/offline handling
-  function connCheck() {
-    document.getElementById('offline').style.display = navigator.onLine ? 'none' : 'block';
+  document.getElementById('installBtn').addEventListener('click', function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(function () {
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+    });
+  });
+  // Hide the install button when already running as an installed app
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    document.getElementById('installBtn').style.display = 'none';
   }
-  window.addEventListener('online', function(){ connCheck(); location.reload(); });
-  window.addEventListener('offline', connCheck);
-  connCheck();
 
-  // Register the service worker (enables the Install prompt)
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
+  // Offline notice
+  function conn() {
+    var off = !navigator.onLine;
+    document.getElementById('offline').style.display = off ? 'block' : 'none';
+    document.getElementById('open').style.opacity = off ? 0.5 : 1;
   }
+  window.addEventListener('online', conn);
+  window.addEventListener('offline', conn);
+  conn();
 </script>
 </body>
 </html>
